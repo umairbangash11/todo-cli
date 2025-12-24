@@ -1,55 +1,46 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!-- SYNC IMPACT REPORT
+Version change: N/A -> 1.0.0
+Added sections: All principles and sections from user input
+Templates requiring updates: ⚠ pending - .specify/templates/plan-template.md, .specify/templates/spec-template.md, .specify/templates/tasks-template.md
+Follow-up TODOs: Ratification date needs to be confirmed
+-->
+
+# Phase II Todo Full-Stack Web Application Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### Spec-Driven Development (MANDATORY)
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+All functionality must be defined in Spec-Kit managed specifications before implementation. Specifications are the single source of truth. Any change in behavior requires updating the corresponding spec first. No manual coding is allowed. All code must be generated via Claude Code.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### Approved Technology Stack (STRICT)
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+Only the following technologies are permitted: Frontend: Next.js 16+ (App Router), Backend: Python FastAPI, ORM: SQLModel, Database: Neon Serverless PostgreSQL, Spec-Driven Workflow: Claude Code + Spec-Kit Plus, Authentication: Better Auth (JWT-based). No alternative frameworks, ORMs, or databases may be introduced.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### REST API Contract Integrity
 
-### [PRINCIPLE_6_NAME]
+Backend APIs must strictly follow the defined REST endpoints: GET /api/{user_id}/tasks, POST /api/{user_id}/tasks, GET /api/{user_id}/tasks/{id}, PUT /api/{user_id}/tasks/{id}, DELETE /api/{user_id}/tasks/{id}, PATCH /api/{user_id}/tasks/{id}/complete. API request and response shapes must match the API specifications exactly. All APIs must return JSON responses.
 
+### Authentication & Authorization (JWT REQUIRED)
 
-[PRINCIPLE__DESCRIPTION]
+All backend endpoints must require JWT authentication. JWT tokens must be issued by Better Auth on the frontend. Backend must validate JWT tokens using a shared secret (BETTER_AUTH_SECRET). Requests without a valid JWT must return 401 Unauthorized.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+### User Identity & Isolation (CRITICAL)
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+User identity must be derived exclusively from the JWT token. The user_id in the request URL must match the authenticated JWT user. Backend must enforce strict task ownership: A user may only access, modify, or delete their own tasks. Cross-user data access is strictly forbidden.
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+### Persistent Storage (REQUIRED)
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+All task data must be stored in Neon Serverless PostgreSQL. In-memory storage is not permitted. All database access must use SQLModel. Database schema must match the database specification exactly.
+
+## Additional Constraints
+
+Stateless Backend Design: The FastAPI backend must be stateless. Authentication and authorization must rely solely on JWT verification. Backend must not depend on frontend session state. Frontend Responsibilities: Frontend must be built using Next.js App Router. Frontend must: Handle user signup/signin via Better Auth, Attach JWT tokens to all API requests, Provide a responsive UI for all task operations. Frontend must not contain business logic handled by the backend.
+
+## Development Workflow
+
+Error Handling Standards: Proper HTTP status codes must be used: 401 – Unauthorized, 403 – Forbidden, 404 – Not Found, 422 – Validation Error. Error responses must be clear, consistent, and JSON-formatted. Phase Boundaries: Phase II scope is limited to: Task CRUD functionality, Authentication & authorization, Persistent storage, Web UI. AI chatbot, MCP tools, and agent logic are explicitly excluded from Phase II.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
-
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+All generated artifacts (specifications, plans, tasks, and code) must comply with this Constitution. Any deviation constitutes a violation of Phase II rules. Version: 1.0.0 | Ratified: TODO(RATIFICATION_DATE): needs to be confirmed | Last Amended: 2025-12-24
