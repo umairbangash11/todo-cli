@@ -1,9 +1,9 @@
 from fastapi import APIRouter, Depends, HTTPException, status, Path
 from typing import List
 from sqlmodel import Session, select
-from ..models.task import Task
-from ..database.database import get_session
-from ..api.auth import get_current_user, verify_token
+from models.task import Task
+from database.database import get_session
+from api.auth import get_current_user, verify_token
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from jose import JWTError, jwt
 import os

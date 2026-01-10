@@ -1,7 +1,8 @@
-from sqlmodel import SQL, Field, Column, DateTime, func
-from typing import Optional
-import uuid
+from sqlmodel import SQLModel, Field
+from sqlalchemy import Column, DateTime
 from datetime import datetime
+from typing import Optional
+
 
 
 class Task(SQLModel, table=True):
