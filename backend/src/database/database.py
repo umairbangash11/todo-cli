@@ -1,6 +1,6 @@
 from sqlmodel import create_engine, Session
 from typing import Generator
-from .models.task import Task  # Import all models here
+from models.task import Task  # Import all models here
 from dotenv import load_dotenv
 import os
 

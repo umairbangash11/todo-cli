@@ -1,6 +1,6 @@
 from fastapi import FastAPI
-from .database.database import create_db_and_tables
-from .api import auth, tasks
+from database.database import create_db_and_tables
+from api import auth, tasks
 from dotenv import load_dotenv
 import os
 
