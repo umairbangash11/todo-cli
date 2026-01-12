@@ -1,0 +1,140 @@
+# API Contracts: Authentication Endpoints
+
+## OpenAPI Specification
+
+### POST /api/auth/signup
+**Summary:** Register a new user account
+
+**Request Body:**
+```json
+{
+  "email": "user@example.com",
+  "first_name": "John",
+  "last_name": "Dove",
+  "password": "SecurePassword1!" 
+}
+```
+
+**Validation:**
+- Email: required, valid format, unique
+- First name: required
+- Last name: required  
+- Password: required, minimum 8 characters, contains uppercase, lowercase, number, and special character
+
+**Response Codes:**
+- `200 OK`: User successfully registered
+- `400 Bad Request`: Invalid input data
+- `409 Conflict`: Email already exists
+- `422 Unprocessable Entity`: Validation errors
+
+**Success Response:**
+```json
+{
+  "access_token": "eyJhbGciOiJIUzI1NiIs...",
+  "refresh_token": "dGhpcyBpcyBhIHJlZnJlc2ggdG9rZW4=",
+  "token_type": "bearer"
+}
+```
+
+**Error Response:**
+```json
+{
+  "detail": "Password must contain at least one special character"
+}
+```
+
+### POST /api/auth/login
+**Summary:** Authenticate user and return JWT tokens
+
+**Request Body:**
+```json
+{
+  "email": "user@example.com",
+  "password": "SecurePassword1!"
+}
+```
+
+**Response Codes:**
+- `200 OK`: Successful authentication
+- `400 Bad Request`: Missing required fields
+- `401 Unauthorized`: Invalid credentials
+
+**Success Response:**
+```json
+{
+  "access_token": "eyJhbGciOiJIUzI1NiIs...",
+  "refresh_token": "dGhpcyBpcyBhIHJlZnJlc2ggdG9rZW4=",
+  "token_type": "bearer"
+}
+```
+
+### POST /api/auth/logout
+**Summary:** Invalidate user session
+
+**Response Codes:**
+- `200 OK`: Successfully logged out
+
+### POST /api/auth/refresh
+**Summary:** Refresh access token using valid refresh token
+
+**Request Body:**
+```json
+{
+  "refresh_token": "dGhpcyBpcyBhIHJlZnJlc2ggdG9rZW4="
+}
+```
+
+**Response Codes:**
+- `200 OK`: Token successfully refreshed
+- `400 Bad Request`: Missing refresh token
+- `401 Unauthorized`: Invalid or expired refresh token
+
+### GET /api/auth/me
+**Summary:** Retrieve current user profile information
+
+**Headers:**
+- `Authorization: Bearer <access_token>`
+
+**Response Codes:**
+- `200 OK`: User profile retrieved
+- `401 Unauthorized`: Invalid or expired token
+
+### PUT /api/auth/me
+**Summary:** Update current user profile information
+
+**Headers:**
+- `Authorization: Bearer <access_token>`
+
+**Request Body:**
+```json
+{
+  "email": "newemail@example.com",
+  "first_name": "Jane", 
+  "last_name": "Smith"
+}
+```
+
+**Response Codes:**
+- `200 OK`: Profile successfully updated
+- `400 Bad Request`: Invalid input data
+- `401 Unauthorized`: Invalid or expired token
+- `409 Conflict`: Email already exists
+
+### DELETE /api/auth/me
+**Summary:** Delete current user account
+
+**Headers:**
+- `Authorization: Bearer <access_token>`
+
+**Request Body:**
+```json
+{
+  "password": "CurrentPassword123!"
+}
+```
+
+**Response Codes:**
+- `200 OK`: Account successfully deleted
+- `400 Bad Request`: Missing password verification
+- `401 Unauthorized`: Invalid or expired token
+- `403 Forbidden`: Incorrect password verification

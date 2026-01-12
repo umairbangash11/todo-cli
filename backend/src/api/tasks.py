@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, status, Path
-from typing import List
+from typing import List, Optional
 from sqlmodel import Session, select
 from models.task import Task
 from database.database import get_session
@@ -9,6 +9,13 @@ from pydantic import BaseModel
 from datetime import datetime
 import os
 from dotenv import load_dotenv
+
+
+class TaskCreate(BaseModel):
+    title: str
+    description: Optional[str] = None
+    completed: bool = False
+    # Do not include id, user_id, created_at, or updated_at for creation
 
 # Load environment variables
 load_dotenv()
@@ -49,7 +56,7 @@ async def get_tasks(
 @router.post("/{user_id}/tasks", response_model=Task)
 async def create_task(
     user_id: str,
-    task: Task,
+    task_create: TaskCreate,
     current_user: dict = Depends(get_current_user),
     session: Session = Depends(get_session)
 ):
@@ -60,8 +67,14 @@ async def create_task(
             detail="User ID mismatch"
         )
 
-    # Ensure the task belongs to the authenticated user
-    task.user_id = user_id
+    # Create a new Task instance from the validated TaskCreate data
+    task = Task(
+        title=task_create.title,
+        description=task_create.description,
+        completed=task_create.completed,
+        user_id=user_id  # Set user_id from the URL parameter
+    )
+
     session.add(task)
     session.commit()
     session.refresh(task)

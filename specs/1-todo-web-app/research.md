@@ -1,92 +1,32 @@
-# Research: Todo Web Application
+# Research Findings: Task ID Duplicate Issue Fix
 
-**Feature**: Todo Web Application
-**Date**: 2025-12-24
-**Status**: Completed
+## Decision: Create separate TaskCreate schema that excludes id, created_at, updated_at
+**Rationale:** The current implementation accepts a Task object directly in the POST /api/{user_id}/tasks endpoint, allowing clients to submit id values that can cause unique constraint violations. We need a separate schema for creation that omits auto-generated fields.
 
-## Research Summary
+**Technical Details:**
+- Location: backend/src/api/tasks.py
+- Create TaskCreate class inheriting from Task but excluding id, created_at, updated_at
+- Modify create_task endpoint to use TaskCreate instead of Task
+- This ensures database auto-generates the ID
 
-This document captures the research and decisions made during the planning phase for the Todo Web Application.
+## Decision: Update create_task endpoint to properly instantiate Task
+**Rationale:** Instead of accepting a full Task object, create a new Task instance from the validated TaskCreate object plus user_id, ensuring the database generates the ID.
 
-## Technology Decisions
+**Technical Details:**
+- Location: backend/src/api/tasks.py in create_task function
+- Instantiate Task from TaskCreate data + user_id
+- This prevents client-provided id values from reaching the database
 
-### Backend Stack
-- **Framework**: FastAPI - Modern, fast (high-performance) web framework for building APIs with Python 3.7+ based on standard Python type hints.
-- **Database ORM**: SQLModel - SQL databases in Python, with a focus on simplicity, compatibility, and powering APIs.
-- **Database**: Neon Serverless PostgreSQL - Serverless PostgreSQL with auto-pause, instant spin-up, and branch/clone functionality.
-- **Authentication**: Better Auth - Authentication solution with JWT support for Next.js applications.
+## Decision: Keep existing Task model unchanged
+**Rationale:** The Task model is correctly defined with Optional[int] for id field and primary_key=True. Changing it would affect other endpoints.
 
-### Frontend Stack
-- **Framework**: Next.js 14+ with App Router - React-based framework with file-based routing and server-side rendering capabilities.
-- **Styling**: Tailwind CSS - Utility-first CSS framework for responsive design.
+**Technical Details:**
+- Location: backend/src/models/task.py
+- Keep id: Optional[int] = Field(default=None, primary_key=True)
+- This allows the database to auto-generate IDs when None is provided
 
-## Architecture Decisions
-
-### Backend Architecture
-- **API Design**: RESTful API with JWT-based authentication
-- **Security**: JWT validation middleware to ensure user isolation
-- **Database Access**: SQLModel for type-safe database operations
-- **Statelessness**: Backend remains stateless, relying on JWT for authentication
-
-### Frontend Architecture
-- **Authentication Flow**: Better Auth integration for user signup/signin
-- **API Communication**: Typed API client with automatic JWT attachment
-- **UI Framework**: Component-based architecture with responsive design
-
-## API Contract Design
-
-Based on the feature specification, the following endpoints will be implemented:
-
-### Task Management Endpoints
-- `GET /api/{user_id}/tasks` - List all tasks for a user
-- `POST /api/{user_id}/tasks` - Create a new task
-- `GET /api/{user_id}/tasks/{id}` - Get task details
-- `PUT /api/{user_id}/tasks/{id}` - Update a task
-- `DELETE /api/{user_id}/tasks/{id}` - Delete a task
-- `PATCH /api/{user_id}/tasks/{id}/complete` - Toggle task completion status
-
-### Authentication Requirements
-- All endpoints require a valid JWT token in the Authorization header
-- The user_id in the URL must match the user_id in the JWT token
-- Mismatched user_id results in 403 Forbidden response
-
-## Database Schema
-
-### Tasks Table
-- `id`: Integer (Primary Key, Auto-increment)
-- `user_id`: String (Foreign Key to users table, managed by Better Auth)
-- `title`: String (1-200 characters, required)
-- `description`: Text (nullable)
-- `completed`: Boolean (default: false)
-- `created_at`: Timestamp (default: now)
-- `updated_at`: Timestamp (default: now, updates on change)
-
-### Indexes
-- Index on `user_id` for efficient user-specific queries
-- Index on `completed` for filtering completed tasks
-
-## Security Considerations
-
-### JWT Implementation
-- Short-lived access tokens (15 minutes) with refresh tokens (7 days)
-- Token verification on every request
-- User identity derived exclusively from JWT token contents
-- Strict validation that URL user_id matches JWT user_id
-
-### Data Isolation
-- All database queries filtered by authenticated user ID
-- No direct access to other users' tasks
-- 403 Forbidden responses for unauthorized access attempts
-
-## Error Handling
-
-### HTTP Status Codes
-- 401 Unauthorized - Missing or invalid JWT token
-- 403 Forbidden - JWT valid but user_id mismatch
-- 404 Not Found - Requested resource does not exist
-- 422 Unprocessable Entity - Invalid input data
-
-### Error Response Format
-- Simple JSON format with status and message
-- Consistent and descriptive error messages
-- No sensitive information exposed in error responses
+## Alternatives considered:
+1. Modify Task model to remove id from request - Rejected because it would affect all endpoints
+2. Add validation to reject id in create_task - Rejected because Pydantic validation happens before custom logic
+3. Create separate TaskCreate schema (recommended approach) - Accepted because it properly separates concerns
+4. Use Pydantic's Extra.forbid - Could work but separate schema is cleaner

@@ -1,47 +1,43 @@
-# Implementation Plan: Todo Web Application
+# Implementation Plan: Task ID Duplicate Issue Fix
 
-**Branch**: `1-todo-web-app` | **Date**: 2025-12-24 | **Spec**: [link]
-**Input**: Feature specification from `/specs/1-todo-web-app/spec.md`
+**Branch**: `1-todo-web-app` | **Date**: 2026-01-11 | **Spec**: [link]
+**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
 
 **Note**: This template is filled in by the `/sp.plan` command. See `.specify/templates/commands/plan.md` for the execution workflow.
 
 ## Summary
 
-Implement the Phase II Todo web app so that: Authenticated users can perform all Task CRUD operations, all APIs are secured with JWT, data is persisted in Neon PostgreSQL, UI is responsive and easy to use, and implementation is generated via Claude Code + Spec-Kit Plus.
+Fix the task ID duplicate issue by creating a separate TaskCreate schema that excludes id, created_at, and updated_at fields. This prevents clients from submitting explicit ID values that cause unique constraint violations in the database.
 
 ## Technical Context
 
-**Language/Version**: Python 3.11, TypeScript/JavaScript, Next.js 14+
-**Primary Dependencies**: FastAPI, SQLModel, Neon PostgreSQL, Better Auth, Next.js
+**Language/Version**: Python 3.12
+**Primary Dependencies**: FastAPI, SQLModel, Pydantic
 **Storage**: Neon Serverless PostgreSQL
-**Testing**: pytest, Jest
-**Target Platform**: Web (frontend), Linux server (backend)
-**Project Type**: Web application (backend + frontend)
-**Performance Goals**: Reasonable responsiveness, optimized for user experience
-**Constraints**: JWT authentication required, user data isolation, responsive UI
-**Scale/Scope**: Individual users, unlimited tasks per user, no rate limiting
+**Testing**: pytest
+**Target Platform**: Linux server
+**Project Type**: web (backend API service)
+**Performance Goals**: <500ms response time for task endpoints
+**Constraints**: <100MB memory, proper ID auto-generation
+**Scale/Scope**: 10k users, secure task management system
 
 ## Constitution Check
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-- ✅ Spec-Driven Development (MANDATORY): All functionality defined in specs before implementation
-- ✅ Approved Technology Stack (STRICT): Using Next.js, FastAPI, SQLModel, Neon PostgreSQL, Better Auth
-- ✅ REST API Contract Integrity: Following defined endpoints structure
-- ✅ Authentication & Authorization (JWT REQUIRED): All endpoints require JWT validation
-- ✅ User Identity & Isolation (CRITICAL): User_id in URL must match JWT user_id
-- ✅ Persistent Storage (REQUIRED): Using Neon PostgreSQL with SQLModel
-- ✅ Stateless Backend Design: Backend relies solely on JWT verification
-- ✅ Frontend Responsibilities: Next.js app router with auth and UI
-- ✅ Error Handling Standards: Proper HTTP status codes (401, 403, 404, 422)
-- ✅ Phase Boundaries: Focused on task CRUD, auth, storage, and web UI
+**GATE PASS**: All changes comply with constitution:
+- Using approved technology stack (Python FastAPI, SQLModel, Neon PostgreSQL)
+- Implementation affects only task management utilities (within scope)
+- No changes to core data models or authentication
+- Changes maintain JWT-based authentication approach
+- No violations of approved technology stack
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/1-todo-web-app/
+specs/[###-feature]/
 ├── plan.md              # This file (/sp.plan command output)
 ├── research.md          # Phase 0 output (/sp.plan command)
 ├── data-model.md        # Phase 1 output (/sp.plan command)
@@ -52,30 +48,20 @@ specs/1-todo-web-app/
 
 ### Source Code (repository root)
 
-```text
-# Option 2: Web application (when "frontend" + "backend" detected)
 backend/
 ├── src/
 │   ├── models/
+│   │   └── task.py     # Task model definition
 │   ├── services/
-│   └── api/
+│   ├── api/
+│   │   └── tasks.py    # Target file for task creation fix
+│   ├── database/
+│   ├── middleware/
+│   └── utils/
 └── tests/
 
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-```
-
-**Structure Decision**: Web application with separate backend (FastAPI) and frontend (Next.js) applications to maintain clear separation of concerns.
+**Structure Decision**: Backend API structure selected as this is a web application with Python FastAPI backend. Changes will be made to backend/src/api/tasks.py for task creation endpoint and potentially backend/src/models/task.py for creation schema.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+No constitution violations identified. All changes comply with approved technology stack and architectural patterns.
